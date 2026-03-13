@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Soft Light Mode (Zen/Earthy) */
+    --bg-background: 250 249 246; /* creamy off-white */
+    --bg-surface: 255 255 255;    /* pure white */
+    --text-main: 51 65 85;        /* slate-700 (soft on eyes) */
+    --text-muted: 148 163 184;    /* slate-400 */
+    --primary: 96 165 250;        /* soft blue-400 */
+    --secondary: 52 211 153;      /* soft emerald-400 */
+    --accent: 251 146 60;         /* soft orange-400 */
+  }
+
+  .dark {
+    /* Relaxing Dark Mode (Midnight Ocean) */
+    --bg-background: 9 14 23;     /* deeply saturated dark */
+    --bg-surface: 15 23 42;       /* slate-900 */
+    --text-main: 226 232 240;     /* slate-200 */
+    --text-muted: 100 116 139;    /* slate-500 */
+    --primary: 129 140 248;       /* soft indigo-400 */
+    --secondary: 45 212 191;      /* soft teal-400 */
+    --accent: 244 114 182;        /* soft pink-400 */
+  }
+
+  body {
+    @apply bg-background text-textMain min-h-screen antialiased transition-colors duration-500;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-surface/80 backdrop-blur-lg border border-black/5 dark:border-white/10 rounded-2xl shadow-xl transition-all duration-300;
+  }
+
+  .btn-primary {
+    @apply bg-gradient-to-r from-primary to-secondary text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-primary/30 active:scale-95 transition-all;
+  }
+
+  .input-field {
+    @apply bg-background/50 border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-textMain placeholder-textMuted focus:outline-none focus:ring-2 focus:ring-primary transition-all;
+  }
+}
