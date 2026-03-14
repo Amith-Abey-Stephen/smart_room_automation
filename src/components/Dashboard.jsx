@@ -30,36 +30,36 @@ const Dashboard = ({ isDarkMode, toggleTheme }) => {
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Header Section */}
-        <header className="flex justify-between items-center glass-card p-4 rounded-3xl relative">
+        <header className="flex justify-between items-center glass-card p-3 sm:p-4 rounded-2xl sm:rounded-3xl relative overflow-hidden flex-wrap sm:flex-nowrap gap-2">
           
-          <div className="flex items-center gap-3">
-            <div className="bg-primary/20 p-2 rounded-full">
-              <FaUserCircle className="w-8 h-8 text-primary" />
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="bg-primary/20 p-1.5 sm:p-2 rounded-full shrink-0">
+              <FaUserCircle className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
             </div>
-            <div>
-              <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary truncate">
                 SmartRoom
               </h2>
-              <p className="text-sm text-textMuted hidden sm:block">
+              <p className="text-xs sm:text-sm text-textMuted hidden sm:block truncate">
                 Welcome back, {user?.email}
               </p>
             </div>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               onClick={toggleTheme}
-              className="p-3 bg-surface border border-black/5 dark:border-white/10 rounded-full shadow hover:text-primary text-textMuted transition-all"
+              className="p-2 sm:p-3 bg-surface border border-black/5 dark:border-white/10 rounded-full shadow hover:text-primary text-textMuted transition-all"
               title="Toggle Theme"
             >
-              {isDarkMode ? <FaSun /> : <FaMoon />}
+              {isDarkMode ? <FaSun className="w-4 h-4 sm:w-5 sm:h-5"/> : <FaMoon className="w-4 h-4 sm:w-5 sm:h-5"/>}
             </button>
 
             <button 
               onClick={handleSignOut}
-              className="flex items-center gap-2 px-4 py-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-colors text-accent hover:text-accent/80 font-medium"
+              className="flex items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-colors text-accent hover:text-accent/80 font-medium"
             >
-              <FaPowerOff />
+              <FaPowerOff className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="hidden sm:inline">Logout</span>
             </button>
           </div>

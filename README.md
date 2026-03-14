@@ -68,6 +68,61 @@ Housed in `vite`, structured cleanly for expansion:
 
 ---
 
-*Made with 💙 by Tony Wilson*
-*For queries or concerns contact: help@automations.com*
+## 🛠️ How to Add a New Device
+
+Adding a new device (e.g., an AC, a secondary light, or a smart plug) involves three straightforward steps across the stack:
+
+### 1. Update the React Dashboard (`src/components/Dashboard.jsx`)
+Add a new state variable and populate a new `<DeviceCard />` component for the device. The realtime listeners will automatically sync with Firebase.
+```jsx
+const [acStatus, setAcStatus] = useState(false);
+
+useEffect(() => {
+  const unsubAc = listenToDeviceStatus("ac", (status) => setAcStatus(status));
+  // Don't forget to call unsubAc() in the cleanup return!
+}, []);
+
+// Inside the <main> layout:
+<DeviceCard 
+  name="Air Conditioner"
+  status={acStatus}
+  iconType="fan" 
+  onToggle={() => toggleDevice("ac")}
+/>
+```
+
+### 2. Update the Gemini AI Prompt (`src/services/geminiService.js`)
+Update the internal system prompt instructions so the AI is aware of the new device name and can classify it correctly.
+```javascript
+const prompt = `
+Convert the following sentence into a structured JSON response.
+Determine the target device (either "light", "fan", or "ac") and the desired action ("on" or "off").
+...
+`;
+```
+*(Also remember to update the fast-tracking bypass strings in `VoiceControl.jsx` if you want simple commands prioritized before Gemini steps in).*
+
+### 3. Update the ESP32 Hardware (`esp32/smart_room_esp32.ino`)
+Bind a new GPIO pin and attach an additional Firebase stream listener for your device node.
+```cpp
+const int acRelayPin = 6; 
+const String acStatusPath = "/SmartRoom/acStatus";
+FirebaseData acStream;
+
+void acStreamCallback(FirebaseStream data) {
+  if (data.dataType() == "boolean") {
+    digitalWrite(acRelayPin, data.boolData() ? HIGH : LOW);
+  }
+}
+
+// In setup():
+pinMode(acRelayPin, OUTPUT);
+Firebase.RTDB.beginStream(&acStream, acStatusPath.c_str());
+Firebase.RTDB.setStreamCallback(&acStream, acStreamCallback, streamTimeoutCallback);
+```
+
+---
+
+*Made with 💙 by Amith Abey Stephen*
+*For queries or concerns contact: inovuslabs@kjcmt.ac.in*
 *Powered by Inovus Labs IEDC*

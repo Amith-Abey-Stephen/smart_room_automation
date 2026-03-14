@@ -4,17 +4,9 @@
 // Provide the token generation process info.
 #include "addons/TokenHelper.h"
 // Provide the RTDB payload printing info and other helper functions.
+#include "secrets.h"
 #include "addons/RTDBHelper.h"
 
-// Insert your WiFi credentials
-#define WIFI_SSID "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
-
-// Insert Firebase project credentials
-#define API_KEY "YOUR_FIREBASE_API_KEY"
-#define DATABASE_URL "YOUR_FIREBASE_DATABASE_URL" 
-#define USER_EMAIL "ESP32_AUTH_EMAIL@example.com"
-#define USER_PASSWORD "ESP32_AUTH_PASSWORD"
 
 // Relay pins
 const int lightRelayPin = 4; // GPIO 4 for Light
