@@ -6,6 +6,8 @@
 // Provide the RTDB payload printing info and other helper functions.
 #include "secrets.h"
 #include "addons/RTDBHelper.h"
+#include <SinricPro.h>
+#include <SinricProSwitch.h>
 
 
 // Relay pins
@@ -50,6 +52,44 @@ void streamTimeoutCallback(bool timeout) {
   if (timeout) {
     Serial.println("Stream timeout, resuming...");
   }
+}
+
+// ================= SINRIC PRO HANDLERS =================
+bool onPowerStateLight(const String &deviceId, bool &state) {
+  Serial.printf("[SinricPro] Light turned %s\n", state ? "on" : "off");
+  digitalWrite(lightRelayPin, state ? HIGH : LOW);
+  
+  // Sync state back to Firebase so Dashboard updates instantly!
+  FirebaseData fbdo;
+  Firebase.RTDB.setBool(&fbdo, lightStatusPath, state);
+  return true; // request handled properly
+}
+
+bool onPowerStateFan(const String &deviceId, bool &state) {
+  Serial.printf("[SinricPro] Fan turned %s\n", state ? "on" : "off");
+  digitalWrite(fanRelayPin, state ? HIGH : LOW);
+  
+  // Sync state back to Firebase so Dashboard updates instantly!
+  FirebaseData fbdo;
+  Firebase.RTDB.setBool(&fbdo, fanStatusPath, state);
+  return true; // request handled properly
+}
+
+void setupSinricPro() {
+  // Setup Light Switch
+  SinricProSwitch& myLight = SinricPro[LIGHT_ID];
+  myLight.onPowerState(onPowerStateLight);
+
+  // Setup Fan Switch
+  SinricProSwitch& myFan = SinricPro[FAN_ID];
+  myFan.onPowerState(onPowerStateFan);
+
+  // Connection callbacks
+  SinricPro.onConnected([](){ Serial.printf("[SinricPro] Connected\n"); }); 
+  SinricPro.onDisconnected([](){ Serial.printf("[SinricPro] Disconnected\n"); });
+   
+  // Begin the connection to Sinric Pro Servers
+  SinricPro.begin(APP_KEY, APP_SECRET);
 }
 
 void setup() {
@@ -106,8 +146,12 @@ void setup() {
   }
   Firebase.RTDB.setStreamCallback(&fanStream, fanStreamCallback, streamTimeoutCallback);
   
+  Serial.println("Setting up Google Home integration...");
+  setupSinricPro();
 }
 
 void loop() {
   // Firebase SDK handles concurrent streams in the background
+  // We just need to give CPU time to SinricPro to listen for Google Home Commands
+  SinricPro.handle();
 }

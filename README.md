@@ -20,7 +20,7 @@ This project allows users to securely log into a web-based dashboard, instantly 
    - *Light Theme*: Earthy Zen palette.
    - *Dark Theme*: Midnight Cyberpunk palette.
 5. **ESP32 Core Integration**:
-   - Standalone C++ Arduino codebase included (`esp32/smart_room_esp32.ino`). Connects blindly to the cloud over WiFi and translates all Realtime DB nodes to physical Relay PIN outputs (`GPIO 4` & `GPIO 5`).
+   - Standalone C++ Arduino codebase included (`esp32/esp32.ino`). Connects blindly to the cloud over WiFi and translates all Realtime DB nodes to physical Relay PIN outputs (`GPIO 4` & `GPIO 5`).
 
 ---
 
@@ -35,7 +35,7 @@ Housed in `vite`, structured cleanly for expansion:
   - `geminiService.js`: Feeds transcript prompt payloads into Gemini's LLM returning strict JSON device data.
 
 ### 🔌 2. The Embedded IoT Board (`esp32/`)
-- Contains the `smart_room_esp32.ino` sketch utilizing `Firebase_ESP_Client`.
+- Contains the `esp32.ino` sketch utilizing `Firebase_ESP_Client`.
 
 ---
 
@@ -61,7 +61,7 @@ Housed in `vite`, structured cleanly for expansion:
    ```
 
 4. **Flash the ESP32 Hardware**
-   - Open `esp32/smart_room_esp32.ino` with the Arduino IDE. 
+   - Open `esp32/esp32.ino` with the Arduino IDE. 
    - Input your Wi-Fi credentials + Firebase configuration strings at the top of the sketch.
    - Hook up `GPIO 4` to your Light Relay IN and `GPIO 5` to your Fan Relay IN.
    - Compile and Upload to your physical ESP32 board!
@@ -102,7 +102,7 @@ Determine the target device (either "light", "fan", or "ac") and the desired act
 ```
 *(Also remember to update the fast-tracking bypass strings in `VoiceControl.jsx` if you want simple commands prioritized before Gemini steps in).*
 
-### 3. Update the ESP32 Hardware (`esp32/smart_room_esp32.ino`)
+### 3. Update the ESP32 Hardware (`esp32/esp32.ino`)
 Bind a new GPIO pin and attach an additional Firebase stream listener for your device node.
 ```cpp
 const int acRelayPin = 6; 
