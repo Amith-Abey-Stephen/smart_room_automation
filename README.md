@@ -1,128 +1,118 @@
-# Smart Room Automation System
+# 🏠 Smart Room Automation System
 
-Welcome to the **Smart Room Automation System** — a completely modern, highly responsive Progressive Web App built to control IoT hardware endpoints (like Lights and Ceiling Fans) over Wi-Fi!
+Experience the future of home automation with this **Smart Room Automation System**. A professional-grade, high-performance Progressive Web App (PWA) designed to seamlessly bridge the gap between digital interfaces and physical IoT hardware. 
 
-This project allows users to securely log into a web-based dashboard, instantly toggle their hardware by interacting with Firebase's Realtime Database, or invoke the **Google Gemini AI Voice Assistant** to decode natural language queries (e.g. *"Turn on the fan"*) using entirely client-side Web Speech browser APIs.
-
-## 🌟 Key Features
-
-1. **Dual Device Control**: 
-   - Dynamically listen to continuous status streams for both a `Main Room Light` and `Ceiling Fan`.
-2. **Gemini AI Voice Integration**: 
-   - Uses native `Web Speech API` mapping to intercept vocal language queries. 
-   - Translates complex commands into direct hardware triggers (On/Off states for fans/lights) via the `@google/generative-ai` SDK.
-3. **PWA Mobile Installable**:
-   - Packaged with `vite-plugin-pwa` metadata.
-   - Triggers native "Add to Homescreen" OS behavior via a custom UI banner so it looks and acts like an app store download.
-4. **Relaxing Glassmorphism Aesthetics**: 
-   - Configured with Tailwind CSS.
-   - Includes a persistent Light/Dark Theme selector.
-   - *Light Theme*: Earthy Zen palette.
-   - *Dark Theme*: Midnight Cyberpunk palette.
-5. **ESP32 Core Integration**:
-   - Standalone C++ Arduino codebase included (`esp32/esp32.ino`). Connects blindly to the cloud over WiFi and translates all Realtime DB nodes to physical Relay PIN outputs (`GPIO 4` & `GPIO 5`).
+Control your environment through a sleek dashboard, leverage the power of **Google Gemini 1.5 Flash AI** for natural language voice commands, and enjoy native Google Home integration—all powered by a robust ESP32 and Firebase backbone.
 
 ---
 
-## 📂 Architecture
+## ✨ Key Features
 
-### 💻 1. The React Web Application (Root)
-Housed in `vite`, structured cleanly for expansion:
-- `src/components/`: Reusable interface blocks (`Dashboard`, `Login`, `InstallPWA`, `VoiceControl`, `DeviceCard`, `Footer`).
-- `src/services/`: SDK engine pipelines separating UI from logic:
-  - `deviceService.js`: Subscribes listeners to Firebase nodes like `SmartRoom/lightStatus`.
-  - `voiceService.js`: Initializes browser Web Speech recognition.
-  - `geminiService.js`: Feeds transcript prompt payloads into Gemini's LLM returning strict JSON device data.
-
-### 🔌 2. The Embedded IoT Board (`esp32/`)
-- Contains the `esp32.ino` sketch utilizing `Firebase_ESP_Client`.
+- 📱 **Progressive Web App (PWA)**: Fully installable on iOS and Android with a native app-like experience and custom installation prompts.
+- 🤖 **Gemini AI Voice Assistant**: Advanced natural language processing that understands complex commands like *"Hey, can you dim the lights?"* or *"Kill the fan, please."*
+- 🔗 **Google Home Integration**: Native support via **Sinric Pro**, allowing you to control your room using the Google Home app or Nest smart speakers.
+- ⚡ **Real-time Synchronization**: Instant state updates across all clients using Firebase Realtime Database.
+- 🎨 **Premium Glassmorphism UI**: A stunning, responsive interface built with Tailwind CSS, featuring Earthy Zen (Light) and Midnight Cyberpunk (Dark) themes.
+- 🔌 **Plug-and-Play ESP32**: Minimalist C++ core that handles high-concurrency Firebase streams and physical relay control with ease.
 
 ---
 
-## 🚀 Setup & Launch Checklist
+## 🛠️ Technology Stack
 
-1. **Install Dependencies**
-   Make sure you are in the project root containing `package.json`, then install all Node packages:
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React, Vite, Tailwind CSS, Web Speech API |
+| **AI Engine** | Google Gemini 1.5 Flash (via `@google/generative-ai`) |
+| **Backend** | Firebase Authentication, Firebase Realtime Database |
+| **Hardware** | ESP32 (NodeMCU/DOIT), Relay Modules |
+| **Integration** | Sinric Pro (for Google Home/Alexa support) |
+
+---
+
+## 🚀 Getting Started
+
+### 1. Prerequisites
+- **Node.js** (v18 or higher)
+- **Arduino IDE** (with ESP32 board support)
+- **Firebase Account** (free tier is sufficient)
+- **Gemini API Key** (from [Google AI Studio](https://aistudio.google.com/))
+- **Sinric Pro Account** (for smart home integration)
+
+### 2. Frontend Setup
+1. Clone the repository and navigate to the project directory.
+2. Install dependencies:
    ```bash
    npm install
    ```
-
-2. **Configure Environment Keys** 
-   You must duplicate the `.env.example` file and rename it to `.env`. This requires valid Firebase initialization keys AND a Google Gemini SDK API Key.
-   ```bash
-   VITE_FIREBASE_API_KEY="..."
-   VITE_GEMINI_API_KEY="..."
+3. Configure environment variables. Rename `.env.example` to `.env` and fill in your keys:
+   ```env
+   VITE_FIREBASE_API_KEY="your_api_key"
+   VITE_FIREBASE_AUTH_DOMAIN="your_project_id.firebaseapp.com"
+   VITE_FIREBASE_DATABASE_URL="https://your_project_id-default-rtdb.firebaseio.com"
+   VITE_GEMINI_API_KEY="your_gemini_api_key"
+   ...
    ```
-
-3. **Start the Web Client**
-   Run the Vite development server to launch your web application locally:
+4. Start the development server:
    ```bash
    npm run dev
    ```
 
-4. **Flash the ESP32 Hardware**
-   - Open `esp32/esp32.ino` with the Arduino IDE. 
-   - Input your Wi-Fi credentials + Firebase configuration strings at the top of the sketch.
-   - Hook up `GPIO 4` to your Light Relay IN and `GPIO 5` to your Fan Relay IN.
-   - Compile and Upload to your physical ESP32 board!
+### 3. ESP32 Hardware Setup
+1. Open `esp32/esp32.ino` in the Arduino IDE.
+2. Install the required libraries via the Library Manager:
+   - `Firebase Arduino Client`
+   - `SinricPro`
+   - `WiFi`
+3. Fill in your credentials in `secrets.h` (copy from `secrets.h.example`):
+   - WiFi SSID & Password
+   - Firebase API Key & Database URL
+   - Firebase User Credentials
+   - Sinric Pro App Key, Secret, and Device IDs.
+4. Upload the code to your ESP32 board.
 
 ---
 
-## 🛠️ How to Add a New Device
+## 🧩 How It Works
 
-Adding a new device (e.g., an AC, a secondary light, or a smart plug) involves three straightforward steps across the stack:
+### The Architecture
+The system operates as a distributed network where the **Firebase Realtime Database** acts as the single source of truth.
 
-### 1. Update the React Dashboard (`src/components/Dashboard.jsx`)
-Add a new state variable and populate a new `<DeviceCard />` component for the device. The realtime listeners will automatically sync with Firebase.
-```jsx
-const [acStatus, setAcStatus] = useState(false);
+1. **The Web Client**: When you toggle a button on the dashboard or use a voice command, the React app updates a boolean value (`true`/`false`) in Firebase.
+2. **The AI Engine**: Voice commands are transcribed by the browser's **Web Speech API**. This text is sent to **Gemini 1.5 Flash**, which parses the intent and returns a structured JSON (e.g., `{"device": "light", "action": "on"}`).
+3. **The ESP32 Board**: The hardware maintains a constant "Stream" connection to Firebase. The moment a value changes in the database, the ESP32 receives a callback and instantly triggers the corresponding GPIO pin (`4` or `5`) to toggle the physical relay.
+4. **The Sinric Pro Tunnel**: Google Home commands are sent via Sinric Pro's cloud-to-cloud integration. The ESP32 listens to these commands, toggles the relay, and then *updates* Firebase so the web dashboard stays in sync.
 
-useEffect(() => {
-  const unsubAc = listenToDeviceStatus("ac", (status) => setAcStatus(status));
-  // Don't forget to call unsubAc() in the cleanup return!
-}, []);
+---
 
-// Inside the <main> layout:
-<DeviceCard 
-  name="Air Conditioner"
-  status={acStatus}
-  iconType="fan" 
-  onToggle={() => toggleDevice("ac")}
-/>
-```
+## 🔧 Hardware Wiring
 
-### 2. Update the Gemini AI Prompt (`src/services/geminiService.js`)
-Update the internal system prompt instructions so the AI is aware of the new device name and can classify it correctly.
-```javascript
-const prompt = `
-Convert the following sentence into a structured JSON response.
-Determine the target device (either "light", "fan", or "ac") and the desired action ("on" or "off").
-...
-`;
-```
-*(Also remember to update the fast-tracking bypass strings in `VoiceControl.jsx` if you want simple commands prioritized before Gemini steps in).*
+| ESP32 Pin | Component | Target Device |
+| :--- | :--- | :--- |
+| **GPIO 4** | Relay 1 IN | Main Room Light |
+| **GPIO 5** | Relay 2 IN | Ceiling Fan |
+| **3.3V / 5V** | VCC | Relay Power Supply |
+| **GND** | GND | Common Ground |
 
-### 3. Update the ESP32 Hardware (`esp32/esp32.ino`)
-Bind a new GPIO pin and attach an additional Firebase stream listener for your device node.
-```cpp
-const int acRelayPin = 6; 
-const String acStatusPath = "/SmartRoom/acStatus";
-FirebaseData acStream;
+---
 
-void acStreamCallback(FirebaseStream data) {
-  if (data.dataType() == "boolean") {
-    digitalWrite(acRelayPin, data.boolData() ? HIGH : LOW);
-  }
-}
+## 📱 How To Use
 
-// In setup():
-pinMode(acRelayPin, OUTPUT);
-Firebase.RTDB.beginStream(&acStream, acStatusPath.c_str());
-Firebase.RTDB.setStreamCallback(&acStream, acStreamCallback, streamTimeoutCallback);
-```
+1. **Web Dashboard**: Log in with your Firebase credentials. Tap the cards to toggle devices.
+2. **Voice Control**: Tap the microphone icon and speak naturally. 
+   - *Example*: "Turn off the light," "Is the fan on?", or "Hey, kill the lights."
+3. **Google Home**: Use phrases like "Hey Google, turn on the room light" after linking Sinric Pro to your Google Home app.
+4. **PWA**: On mobile, open the URL in Chrome (Android) or Safari (iOS). Look for the "Add to Home Screen" banner to install it as a standalone app.
+
+---
+
+## 📂 Project Structure
+
+- `src/components/`: UI components including the Voice Assistant and PWA installer.
+- `src/services/`: Core logic for Firebase, Gemini AI, and Voice Recognition.
+- `esp32/`: Dedicated Arduino C++ code for the hardware controller.
+- `public/`: PWA assets, manifest, and icons.
 
 ---
 
 *Made with 💙 by Amith Abey Stephen*
-*For queries or concerns contact: inovuslabs@kjcmt.ac.in*
 *Powered by Inovus Labs IEDC*

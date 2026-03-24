@@ -1,13 +1,27 @@
 #include <WiFi.h>
-#include <Firebase_ESP_Client.h>
 
-// Provide the token generation process info.
-#include "addons/TokenHelper.h"
-// Provide the RTDB payload printing info and other helper functions.
+// ========== FIREBASE SIZE OPTIMIZATION MACROS ==========
+// These macros must come before including Firebase_ESP_Client.h
+#define FIREBASE_DISABLE_CLOUD_MESSAGING
+#define FIREBASE_DISABLE_CLOUD_STORAGE
+#define FIREBASE_DISABLE_FIRESTORE
+#define FIREBASE_DISABLE_FUNCTIONS
+#define FIREBASE_DISABLE_PSRAM
+#define FB_ENABLE_RTDB  // Only enable Realtime Database
+// =======================================================
+
+#include <Firebase_ESP_Client.h>
 #include "secrets.h"
-#include "addons/RTDBHelper.h"
 #include <SinricPro.h>
 #include <SinricProSwitch.h>
+
+// Minimal callback since we removed TokenHelper.h
+void tokenStatusCallback(TokenInfo info) {
+  if (info.status == token_status_error) {
+    Serial.printf("Token error code: %d\n", info.error);
+  }
+}
+
 
 
 // Relay pins
@@ -15,36 +29,28 @@ const int lightRelayPin = 4; // GPIO 4 for Light
 const int fanRelayPin = 5;   // GPIO 5 for Fan
 
 // Firebase objects
-FirebaseData lightStream;
-FirebaseData fanStream;
+FirebaseData stream;
 FirebaseAuth auth;
 FirebaseConfig config;
 
 // Paths to listen to
+const String parentPath = "/SmartRoom";
 const String lightStatusPath = "/SmartRoom/lightStatus";
 const String fanStatusPath = "/SmartRoom/fanStatus";
 
-void lightStreamCallback(FirebaseStream data) {
-  Serial.printf("Light stream callback: value %s\n", data.stringData().c_str());
-  if (data.dataType() == "boolean") {
-    bool lightStatus = data.boolData();
-    if (lightStatus) {
-      digitalWrite(lightRelayPin, HIGH); // Assuming HIGH turns ON
-    } else {
-      digitalWrite(lightRelayPin, LOW); // Assuming LOW turns OFF
-    }
-  }
-}
+void streamCallback(FirebaseStream data) {
+  Serial.printf("Stream callback: path %s, value %s\n", data.dataPath().c_str(), data.stringData().c_str());
+  
+  String path = data.dataPath();
+  bool status = data.boolData();
 
-void fanStreamCallback(FirebaseStream data) {
-  Serial.printf("Fan stream callback: value %s\n", data.stringData().c_str());
-  if (data.dataType() == "boolean") {
-    bool fanStatus = data.boolData();
-    if (fanStatus) {
-      digitalWrite(fanRelayPin, HIGH);
-    } else {
-      digitalWrite(fanRelayPin, LOW);
-    }
+  if (path == "/lightStatus") {
+    digitalWrite(lightRelayPin, status ? HIGH : LOW);
+  } else if (path == "/fanStatus") {
+    digitalWrite(fanRelayPin, status ? HIGH : LOW);
+  } else if (path == "/") {
+    // This happens on initial connection where we get the whole JSON object
+    // We can parse it manually or just ignore it if we initialized states in setup()
   }
 }
 
@@ -131,20 +137,11 @@ void setup() {
   if (!Firebase.RTDB.get(&fbdo, lightStatusPath)) Firebase.RTDB.setBool(&fbdo, lightStatusPath, false);
   if (!Firebase.RTDB.get(&fbdo, fanStatusPath)) Firebase.RTDB.setBool(&fbdo, fanStatusPath, false);
 
-  // Begin Light Stream listening
-  if (!Firebase.RTDB.beginStream(&lightStream, lightStatusPath.c_str())) {
-    Serial.printf("Light Stream begin error, %s\n", lightStream.errorReason().c_str());
+  // Begin Single Stream listening
+  if (!Firebase.RTDB.beginStream(&stream, parentPath.c_str())) {
+    Serial.printf("Stream begin error, %s\n", stream.errorReason().c_str());
   }
-  Firebase.RTDB.setStreamCallback(&lightStream, lightStreamCallback, streamTimeoutCallback);
-
-  // Begin Fan Stream listening
-  if (!Firebase.RTDB.beginMultiPathStream(&fanStream, fanStatusPath.c_str())) {
-    // Wait, beginStream works best for singular nodes on multiple instances
-  }
-  if (!Firebase.RTDB.beginStream(&fanStream, fanStatusPath.c_str())) {
-    Serial.printf("Fan Stream begin error, %s\n", fanStream.errorReason().c_str());
-  }
-  Firebase.RTDB.setStreamCallback(&fanStream, fanStreamCallback, streamTimeoutCallback);
+  Firebase.RTDB.setStreamCallback(&stream, streamCallback, streamTimeoutCallback);
   
   Serial.println("Setting up Google Home integration...");
   setupSinricPro();
